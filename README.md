@@ -1,6 +1,6 @@
 # Nike Pegasus 43 phone page
 
-A phone-first product page for the Nike Pegasus 43 (style `HV7521-001`, Black/White-Volt, $140, launch 10 December 2026). Built with Next.js (App Router) and Tailwind CSS. All sizes, stock and product details come from `data/pegasus-43.json`, the Pegasus 43 size and stock list.
+A phone-first product page for the Nike Pegasus 43 (style `HV7521-001`, Black/White-Volt, $140, launch 10 December 2026). Built with Next.js (App Router) and Tailwind CSS. All sizes, stock and product details come from `data/pegasus-43.json`, the Pegasus Size and Stock Snapshot of 8 December 2026 (10 in stock, 7 low stock, 9 sold out).
 
 ## What's on the page
 
@@ -8,7 +8,7 @@ From top to bottom, 375 px wide:
 
 1. **Main photo:** a grey 375 × 270 placeholder (`main-photo`) with a launch pill ("ESCE IL 10 DICEMBRE", then "ESCE DOMANI", then "DISPONIBILE ORA").
 2. **Name, colorway and price:** shown once, because they are the same on every row of the stock file.
-3. **Size grid:** all 26 sizes as 44 × 44 buttons, 7 per row, in `display_order`, labelled with the EU size. The 4 sold-out sizes (EU 35.5, 44, 50, 50.5) stay in their spot, greyed out and not selectable, so the grid never shifts. Picking a size shows its US size, plus "Ne restano poche" for the 5 low-stock sizes.
+3. **Size grid:** all 26 sizes as 44 × 44 buttons, 7 per row, in `display_order`, labelled with the EU size. The 9 sold-out sizes (EU 36.5, 38.5, 42.5, 44, 45.5, 48.5, 49.5, 50, 50.5) stay in their spot, greyed out and not selectable, so the grid never shifts. Picking a size shows its US size, plus "Ne restano poche" for the 7 low-stock sizes.
 4. **Sticky add-to-cart bar:** enabled once a size is picked (demo only, no real cart).
 5. **Tech details and reviews:** the stock file has no tech copy or reviews, so none are invented. The tech copy is marked "to add" and reviews show an honest empty state.
 
@@ -34,7 +34,7 @@ Code: `app/page.tsx`, `app/components/Hero.tsx`, `app/components/LaunchPill.tsx`
 | `size_grid_shift_px_max` | 0 | 0 px | pass |
 | `size_button_min_px` | 44 | 44 px (smallest button, sold-out included) | pass |
 
-The page renders all five watched elements: `size-grid` (1), `size-button` (22), `size-button-sold-out` (4), `main-photo` (1) and `price` (1).
+The page renders all five watched elements: `size-grid` (1), `size-button` (17), `size-button-sold-out` (9), `main-photo` (1) and `price` (1).
 
 ## Trace findings
 
