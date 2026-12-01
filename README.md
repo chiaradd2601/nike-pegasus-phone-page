@@ -1,4 +1,12 @@
+https://nike-pegasus-phone-page-eight.vercel.app
+
 # Nike Pegasus 43 phone page
+
+**Live on Vercel:** https://nike-pegasus-phone-page-eight.vercel.app (production, deployed from `main`)
+
+**Mobile Lighthouse on the live page:** median performance score **100** (runs: 99, 100, 100). See [Live check](#live-check-on-vercel).
+
+<img src="screenshots/phone-size-tapped.png" alt="The live page at 375 × 812 with EU 42 tapped: US M 8.5 / W 10, Ne restano poche, Aggiungi al carrello · $140" width="300">
 
 A phone-first product page for the Nike Pegasus 43 (style `HV7521-001`, Black/White-Volt, $140, launch 10 December 2026). Built with Next.js (App Router) and Tailwind CSS. All sizes, stock and product details come from `data/pegasus-43.json`, the Pegasus Size and Stock Snapshot of 8 December 2026 (10 in stock, 7 low stock, 9 sold out).
 
@@ -17,6 +25,7 @@ Code: `app/page.tsx`, `app/components/Hero.tsx`, `app/components/LaunchPill.tsx`
 ## Prompt notes
 
 - [`PROMPT.md`](PROMPT.md): the build prompt. It names the stock file, the order of the parts, 375 px width, 44 × 44 buttons, sold-out sizes greyed out in place, and what to hand back.
+- [`LAUNCH_PROMPT.md`](LAUNCH_PROMPT.md): the Vercel launch and Lighthouse prompt. It puts the page live by pushing to `main`, checks the 8 December stock on the live page, runs mobile Lighthouse with the profile's settings, takes a phone screenshot with a size tapped, and puts the live link at the top of this README.
 - [`TRACE_PROMPT.md`](TRACE_PROMPT.md): the trace prompt. It uses the profile's phone screen (375 × 812, 3x, mobile on), Slow 4G (150 ms, 1638.4 Kbps) and 4x CPU slowdown, and asks for every element that moves the size grid, when, and by how many px.
 - **What changed along the way:**
   - The plan's US labels didn't fit in a 44 px button, so buttons show the EU size and the US size appears under the grid.
@@ -24,13 +33,29 @@ Code: `app/page.tsx`, `app/components/Hero.tsx`, `app/components/LaunchPill.tsx`
   - The `data-testid` hooks and `speed-budget.json` were added for the mobile check.
   - A minimum height was added to the price line.
 
+## Live check on Vercel
+
+These were measured on 1 December 2026 on https://nike-pegasus-phone-page-eight.vercel.app, the production deployment of the "Use the 8 December 2026 stock snapshot" commit.
+
+**Mobile Lighthouse 12.8.2** used the Web Platform Slow 4G Mobile Check Profile settings: `mobile`, `simulate`, 150 ms RTT, 1638.4 Kbps, 4x CPU, 375 × 812 at 3x. The reports are in [`lighthouse/`](lighthouse/), as HTML and JSON for each run.
+
+| Run | Score | FCP | LCP | TBT | CLS | Report |
+|---|---|---|---|---|---|---|
+| 1 | 99 | 1.0 s | 2.0 s | 10 ms | 0 | [html](lighthouse/run-1.report.html) · [json](lighthouse/run-1.report.json) |
+| 2 | 100 | 0.9 s | 1.8 s | 30 ms | 0 | [html](lighthouse/run-2.report.html) · [json](lighthouse/run-2.report.json) |
+| 3 | 100 | 0.8 s | 1.1 s | 10 ms | 0 | [html](lighthouse/run-3.report.html) · [json](lighthouse/run-3.report.json) |
+
+**Phone screenshot:** [`screenshots/phone-size-tapped.png`](screenshots/phone-size-tapped.png) shows the live page at 375 × 812 (3x, mobile, touch) with EU 42 tapped. EU 42 is a low-stock size, so the page shows "EU 42 · US M 8.5 / W 10" and "Ne restano poche", and the bar reads "Aggiungi al carrello · $140". The screenshot was taken in Chrome's phone emulation, not on a physical phone.
+
+**Live page checks:** all 26 size buttons render in `display_order`, at least 44 px each. The 9 sold-out sizes are greyed out and disabled in their spot. The grid's top edge sits at 462 px, and there is no horizontal scroll.
+
 ## Speed budget
 
 [`speed-budget.json`](speed-budget.json) holds exactly the three keys required by the Web Platform Slow 4G Mobile Check Profile:
 
 | Key | Value | Measured | Result |
 |---|---|---|---|
-| `performance_score_min` | 90 | 99 on 3 Lighthouse runs | pass |
+| `performance_score_min` | 90 | 99, 100, 100 on the live page (99 × 3 locally) | pass |
 | `size_grid_shift_px_max` | 0 | 0 px | pass |
 | `size_button_min_px` | 44 | 44 px (smallest button, sold-out included) | pass |
 
