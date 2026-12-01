@@ -6,7 +6,7 @@ https://nike-pegasus-phone-page-eight.vercel.app
 
 **Mobile Lighthouse on the live page:** median performance score **100** (runs: 99, 100, 100). See [Live check](#live-check-on-vercel).
 
-<img src="screenshots/phone-size-tapped.png" alt="The live page at 375 × 812 with EU 42 tapped: US M 8.5 / W 10, Ne restano poche, Aggiungi al carrello · $140" width="300">
+<img src="screenshots/iphone-size-tapped.png" alt="The live page on an iPhone in Safari with EU 45 tapped: US M 11 / W 12.5, Aggiungi al carrello · $140" width="300">
 
 A phone-first product page for the Nike Pegasus 43 (style `HV7521-001`, Black/White-Volt, $140, launch 10 December 2026). Built with Next.js (App Router) and Tailwind CSS. All sizes, stock and product details come from `data/pegasus-43.json`, the Pegasus Size and Stock Snapshot of 8 December 2026 (10 in stock, 7 low stock, 9 sold out).
 
@@ -45,7 +45,14 @@ These were measured on 1 December 2026 on https://nike-pegasus-phone-page-eight.
 | 2 | 100 | 0.9 s | 1.8 s | 30 ms | 0 | [html](lighthouse/run-2.report.html) · [json](lighthouse/run-2.report.json) |
 | 3 | 100 | 0.8 s | 1.1 s | 10 ms | 0 | [html](lighthouse/run-3.report.html) · [json](lighthouse/run-3.report.json) |
 
-**Phone screenshot:** [`screenshots/phone-size-tapped.png`](screenshots/phone-size-tapped.png) shows the live page at 375 × 812 (3x, mobile, touch) with EU 42 tapped. EU 42 is a low-stock size, so the page shows "EU 42 · US M 8.5 / W 10" and "Ne restano poche", and the bar reads "Aggiungi al carrello · $140". The screenshot was taken in Chrome's phone emulation, not on a physical phone.
+**Real phone screenshots:** the live page was opened on an iPhone in Safari, with EU 45 tapped. EU 45 is in stock, so the page shows "EU 45 · US M 11 / W 12.5" with no "few left" note, and the bar reads "Aggiungi al carrello · $140".
+
+| [`screenshots/iphone-size-tapped.png`](screenshots/iphone-size-tapped.png) | [`screenshots/iphone-size-tapped-details.png`](screenshots/iphone-size-tapped-details.png) |
+|---|---|
+| <img src="screenshots/iphone-size-tapped.png" alt="iPhone, top of the live page with EU 45 tapped" width="260"> | <img src="screenshots/iphone-size-tapped-details.png" alt="iPhone, live page scrolled down with EU 45 tapped and tech details open" width="260"> |
+| Top of the page: placeholder, name, price, size grid | Scrolled down: grid, tech details open, reviews |
+
+**Emulated phone screenshot:** [`screenshots/phone-size-tapped.png`](screenshots/phone-size-tapped.png) shows the live page at 375 × 812 (3x, mobile, touch) with EU 42 tapped. EU 42 is a low-stock size, so the page shows "EU 42 · US M 8.5 / W 10" and "Ne restano poche", and the bar reads "Aggiungi al carrello · $140". The screenshot was taken in Chrome's phone emulation, not on a physical phone.
 
 **Live page checks:** all 26 size buttons render in `display_order`, at least 44 px each. The 9 sold-out sizes are greyed out and disabled in their spot. The grid's top edge sits at 462 px, and there is no horizontal scroll.
 
