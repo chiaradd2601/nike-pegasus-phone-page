@@ -28,7 +28,7 @@ export default function SizePicker({ sizes, priceLabel }: { sizes: Size[]; price
       </div>
 
       {/* 26 buttons, 44 × 44, 7 per row. Sold-out sizes keep their place so the grid never shifts. */}
-      <div role="radiogroup" aria-labelledby="sizes-title" className="mt-2.5 grid grid-cols-[repeat(7,44px)] justify-between gap-y-1.5">
+      <div data-testid="size-grid" role="radiogroup" aria-labelledby="sizes-title" className="mt-2.5 grid grid-cols-[repeat(7,44px)] justify-between gap-y-1.5">
         {sizes.map((size) => {
           const soldOut = size.status === "sold_out";
           const selected = picked?.sku === size.sku;
@@ -36,6 +36,7 @@ export default function SizePicker({ sizes, priceLabel }: { sizes: Size[]; price
             <button
               key={size.sku}
               type="button"
+              data-testid={soldOut ? "size-button-sold-out" : "size-button"}
               role="radio"
               aria-checked={selected}
               aria-label={soldOut ? `EU ${size.eu}, esaurita` : `EU ${size.eu}, US ${size.us}`}

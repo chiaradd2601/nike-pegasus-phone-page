@@ -4,6 +4,7 @@ import LaunchPill from "./LaunchPill";
 export default function Hero({ launchDate, modelNumber }: { launchDate: string; modelNumber: string }) {
   return (
     <div
+      data-testid="main-photo"
       role="img"
       aria-label="Spazio per la foto principale della scarpa"
       className="relative h-[270px] overflow-hidden bg-gradient-to-br from-mist to-fog"
