@@ -1,0 +1,49 @@
+name: Speed budget
+
+# Vercel reports each deployment to GitHub as a commit status named "Vercel".
+# When a production deploy of main succeeds, measure the live page against
+# speed-budget.json with the Slow 4G mobile check profile settings.
+on:
+  status:
+  workflow_dispatch:
+    inputs:
+      page_url:
+        description: Page to check
+        default: https://nike-pegasus-phone-page-eight.vercel.app
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.context == 'Vercel' && github.event.state == 'success' &&
+       contains(github.event.branches.*.name, 'main'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.sha || github.sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Lighthouse
+        run: npm install --no-save --no-package-lock lighthouse@12.8.2
+
+      - name: Check the live page against speed-budget.json
+        env:
+          PAGE_URL: ${{ inputs.page_url || 'https://nike-pegasus-phone-page-eight.vercel.app' }}
+          EXPECTED_SHA: ${{ github.event.sha }}
+          RUNS: 3
+        run: node scripts/check-speed-budget.mjs
+
+      - name: Keep the Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: speed-check-${{ github.event.sha || github.sha }}
+          path: speed-check/

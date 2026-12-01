@@ -83,7 +83,31 @@ In all three runs, Lighthouse reports the product photo (`main-photo`) as the LC
 
 The page renders all five watched elements: `size-grid` (1), `size-button` (17), `size-button-sold-out` (9), `main-photo` (1) and `price` (1).
 
-## Trace findings (before the photo swap)
+## Automatic speed check
+
+[`.github/workflows/speed-budget.yml`](.github/workflows/speed-budget.yml) runs on every successful Vercel production deploy of `main`. Vercel reports each deploy to GitHub as a commit status named "Vercel", and the workflow starts from that status. You can also start it by hand from the Actions tab.
+
+[`scripts/check-speed-budget.mjs`](scripts/check-speed-budget.mjs) does the checking:
+
+1. Waits until the live page serves the commit that was just deployed. The page names its commit in a `deploy-commit` meta tag.
+2. Runs mobile Lighthouse 3 times with the profile's settings (Slow 4G, 4x CPU, 375 × 812 at 3x) and takes the median score.
+3. Loads the page again on Slow 4G with a 4x CPU slowdown. It follows the size grid's top edge from first paint to fully loaded, measures every size button, and confirms all five watched elements are on the page.
+4. Compares the results with [`speed-budget.json`](speed-budget.json). It also fails if the file has a missing or extra key.
+
+If any budget isn't met, the workflow fails and GitHub marks the commit with a red cross. The Lighthouse reports are kept as a workflow artifact, and the results table appears in the run summary.
+
+## Trace findings
+
+Each row is one run of [`TRACE_PROMPT.md`](TRACE_PROMPT.md) on Slow 4G, with a 375 × 812 viewport at 3x, mobile and touch on, 4x CPU slowdown, and a cold load.
+
+| Run | Page | Main photo | Elements that move the grid | Grid movement | Grid top | CLS | LCP element | LCP (trace) |
+|---|---|---|---|---|---|---|---|---|
+| 1 | local production build | grey placeholder | none | **0 px** | 462 px from first paint (~1.3 s) to 8 s | 0.00 | "43" text in the placeholder | 1.5 s |
+| 2 | live Vercel page | real product photo (53 kB) | none | **0 px** | 462 px from first paint (~1.4 s) to 9 s | 0.00 | `main-photo` image | 2.4 s |
+
+**What changed between the runs:** the real photo is heavier and arrives later (about 2.2 s), so LCP moves from 1.5 s to 2.4 s. It also becomes the photo, as the profile expects. The grid still doesn't move, because the photo fills a box whose 270 px were reserved before it loaded. `size_grid_shift_px_max: 0` passes in both runs.
+
+### Run 1 in detail (grey placeholder)
 
 These were measured on 1 December 2026 on the production build (`next build` + `next start`), served locally. The trace used Chrome DevTools at a 375 × 812 viewport, 3x pixel density, mobile and touch on, Slow 4G, 4x CPU slowdown, and a cold load with the cache cleared.
 
