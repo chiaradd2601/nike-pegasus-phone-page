@@ -8,7 +8,7 @@ https://nike-pegasus-phone-page-eight.vercel.app
 
 > Course project for Zero University. Not affiliated with Nike. The product photo is from nike.com (a Pegasus 42, standing in for the Pegasus 43) and is used for educational purposes only.
 
-<img src="screenshots/iphone-size-tapped.png" alt="The live page on an iPhone in Safari with EU 45 tapped: US M 11 / W 12.5, Aggiungi al carrello · $140" width="300">
+<img src="screenshots/iphone-photo-size-tapped.jpg" alt="The live page on an iPhone with the product photo and EU 40.5 tapped: US M 7.5 / W 9, Aggiungi al carrello · $140" width="300">
 
 A phone-first product page for the Nike Pegasus 43 (style `HV7521-001`, Black/White-Volt, $140, launch 10 December 2026). Built with Next.js (App Router) and Tailwind CSS. All sizes, stock and product details come from `data/pegasus-43.json`, the Pegasus Size and Stock Snapshot of 8 December 2026 (10 in stock, 7 low stock, 9 sold out).
 
@@ -60,7 +60,9 @@ In all three runs, Lighthouse reports the product photo (`main-photo`) as the LC
 - The photo arrives later, at about 2.2 s (53 kB, served by Vercel at 1200 px wide). It fills the 270 px box that was already reserved, so nothing below it moves.
 - LCP is the photo, at 2.4 s in the trace and 2.1 s in Lighthouse. **`size_grid_shift_px_max: 0` passes.**
 
-**Real phone screenshots (taken before the photo swap):** the live page was opened on an iPhone in Safari, with EU 45 tapped. EU 45 is in stock, so the page shows "EU 45 · US M 11 / W 12.5" with no "few left" note, and the bar reads "Aggiungi al carrello · $140".
+**Real phone screenshot, after the photo swap:** [`screenshots/iphone-photo-size-tapped.jpg`](screenshots/iphone-photo-size-tapped.jpg) is a full-page iPhone screenshot of the live page with the product photo and EU 40.5 tapped. EU 40.5 is in stock, so the page shows "EU 40.5 · US M 7.5 / W 9" with no "few left" note. The 9 sold-out sizes are greyed out in place, the tech details are open, and the bar reads "Aggiungi al carrello · $140".
+
+**Real phone screenshots, before the photo swap:** the live page was opened on an iPhone in Safari, with EU 45 tapped. EU 45 is in stock, so the page shows "EU 45 · US M 11 / W 12.5" with no "few left" note, and the bar reads "Aggiungi al carrello · $140".
 
 | [`screenshots/iphone-size-tapped.png`](screenshots/iphone-size-tapped.png) | [`screenshots/iphone-size-tapped-details.png`](screenshots/iphone-size-tapped-details.png) |
 |---|---|
