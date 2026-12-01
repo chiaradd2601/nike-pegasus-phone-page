@@ -15,7 +15,7 @@ export default function Page() {
       <header className="px-4 pb-4 pt-4">
         <h1 className="text-2xl font-bold tracking-tight">{product.name}</h1>
         <p className="mt-0.5 text-sm text-muted">{product.colorway}</p>
-        <p data-testid="price" className="mt-2.5 text-lg font-semibold">
+        <p data-testid="price" className="mt-2.5 min-h-7 text-lg font-semibold">
           {priceLabel}
         </p>
         <p className="mt-2 text-[13px] text-muted">

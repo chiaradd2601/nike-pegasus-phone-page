@@ -1,36 +1,76 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Nike Pegasus 43 phone page
 
-## Getting Started
+A phone-first product page for the Nike Pegasus 43 (style `HV7521-001`, Black/White-Volt, $140, launch 10 December 2026). Built with Next.js (App Router) and Tailwind CSS. All sizes, stock and product details come from `data/pegasus-43.json`, the Pegasus 43 size and stock list.
 
-First, run the development server:
+## What's on the page
+
+From top to bottom, 375 px wide:
+
+1. **Main photo:** a grey 375 × 270 placeholder (`main-photo`) with a launch pill ("ESCE IL 10 DICEMBRE", then "ESCE DOMANI", then "DISPONIBILE ORA").
+2. **Name, colorway and price:** shown once, because they are the same on every row of the stock file.
+3. **Size grid:** all 26 sizes as 44 × 44 buttons, 7 per row, in `display_order`, labelled with the EU size. The 4 sold-out sizes (EU 35.5, 44, 50, 50.5) stay in their spot, greyed out and not selectable, so the grid never shifts. Picking a size shows its US size, plus "Ne restano poche" for the 5 low-stock sizes.
+4. **Sticky add-to-cart bar:** enabled once a size is picked (demo only, no real cart).
+5. **Tech details and reviews:** the stock file has no tech copy or reviews, so none are invented. The tech copy is marked "to add" and reviews show an honest empty state.
+
+Code: `app/page.tsx`, `app/components/Hero.tsx`, `app/components/LaunchPill.tsx`, `app/components/SizePicker.tsx`, `lib/product.ts`.
+
+## Prompt notes
+
+- [`PROMPT.md`](PROMPT.md): the build prompt. It names the stock file, the order of the parts, 375 px width, 44 × 44 buttons, sold-out sizes greyed out in place, and what to hand back.
+- [`TRACE_PROMPT.md`](TRACE_PROMPT.md): the trace prompt. It uses the profile's phone screen (375 × 812, 3x, mobile on), Slow 4G (150 ms, 1638.4 Kbps) and 4x CPU slowdown, and asks for every element that moves the size grid, when, and by how many px.
+- **What changed along the way:**
+  - The plan's US labels didn't fit in a 44 px button, so buttons show the EU size and the US size appears under the grid.
+  - The speed lines in the placeholder became black, because Volt was nearly invisible on light grey.
+  - The `data-testid` hooks and `speed-budget.json` were added for the mobile check.
+  - A minimum height was added to the price line.
+
+## Speed budget
+
+[`speed-budget.json`](speed-budget.json) holds exactly the three keys required by the Web Platform Slow 4G Mobile Check Profile:
+
+| Key | Value | Measured | Result |
+|---|---|---|---|
+| `performance_score_min` | 90 | 99 on 3 Lighthouse runs | pass |
+| `size_grid_shift_px_max` | 0 | 0 px | pass |
+| `size_button_min_px` | 44 | 44 px (smallest button, sold-out included) | pass |
+
+The page renders all five watched elements: `size-grid` (1), `size-button` (22), `size-button-sold-out` (4), `main-photo` (1) and `price` (1).
+
+## Trace findings
+
+These were measured on 1 December 2026 on the production build (`next build` + `next start`), served locally. The trace used Chrome DevTools at a 375 × 812 viewport, 3x pixel density, mobile and touch on, Slow 4G, 4x CPU slowdown, and a cold load with the cache cleared.
+
+**Elements that move the size grid**
+
+| Element | Time | Grid movement |
+|---|---|---|
+| none | – | 0 px |
+
+- **Total grid movement: 0 px.** The grid's top edge appears at 462 px at first paint (about 1.3 s) and stays there until 8 s, well past full load (about 2.0 s). No layout shifts were recorded, and CLS is 0.00.
+- **`main-photo` and `price`** appear in the same frame as the grid (about 1.3 s), so neither can push it down later. The font (Geist, via `next/font`) is ready at 0.58 s, before first paint.
+- **LCP: 1.5 s.** The LCP element is the large "43" inside the grey placeholder, not `main-photo`, because Chrome doesn't count gradient backgrounds as content. With a real photo this should change.
+- **`size_grid_shift_px_max: 0` passes.**
+
+**Lighthouse 12.8.2** used the profile's exact settings: mobile, `simulate`, 150 ms RTT, 1638.4 Kbps, 4x CPU, 375 × 812 at 3x. It ran 3 times before the price min-height change:
+
+| Run | Score | FCP | LCP | TBT | CLS |
+|---|---|---|---|---|---|
+| 1 | 99 | 0.8 s | 2.2 s | 10 ms | 0 |
+| 2 | 99 | 0.8 s | 2.2 s | 10 ms | 0 |
+| 3 | 99 | 0.8 s | 2.2 s | 10 ms | 0 |
+
+The profile measures the score on the live Vercel page. These runs were made locally, so the live score may differ slightly.
+
+## What holds the space in place
+
+- **Photo: fixed height.** The `main-photo` box has `h-[270px]` at full width (`app/components/Hero.tsx`). Everything inside it is absolutely positioned, so nothing inside can resize it.
+- **Price: fixed minimum height.** The `price` line has `min-h-7`, which is 28 px or one `text-lg` line (`app/page.tsx`). Its space is held even if the text or font arrives late. The text is also in the first HTML (the page is prerendered from the JSON at build time), and the font is self-hosted and preloaded with a size-matched fallback.
+- **Size grid: fixed cells.** Every size, sold-out included, keeps a 44 × 44 cell in a 7-column grid, so stock changes never move the other buttons.
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev     # http://localhost:3000
+npm run build && npm start   # production build
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
