@@ -6,11 +6,10 @@ export default function Page() {
   const priceLabel = formatPrice(product.price);
   const available = sizes.filter((s) => s.status !== "sold_out").length;
   const fewLeft = sizes.filter((s) => s.status === "low_stock").length;
-  const modelNumber = product.name.match(/\d+$/)?.[0] ?? "";
 
   return (
     <main className="mx-auto w-full max-w-[480px] pb-32">
-      <Hero launchDate={product.launchDate} modelNumber={modelNumber} />
+      <Hero launchDate={product.launchDate} alt="Nike Pegasus running shoe, black upper with white sole, side view" />
 
       <header className="px-4 pb-4 pt-4">
         <h1 className="text-2xl font-bold tracking-tight">{product.name}</h1>
