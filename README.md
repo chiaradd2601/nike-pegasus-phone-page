@@ -4,7 +4,9 @@ https://nike-pegasus-phone-page-eight.vercel.app
 
 **Live on Vercel:** https://nike-pegasus-phone-page-eight.vercel.app (production, deployed from `main`)
 
-**Mobile Lighthouse on the live page:** median performance score **100** (runs: 99, 100, 100). See [Live check](#live-check-on-vercel).
+**Mobile Lighthouse on the live page, with the real product photo:** performance score **99** on 3 runs (99, 99, 99). The size grid moves **0 px**. See [Live check](#live-check-on-vercel).
+
+> Course project for Zero University. Not affiliated with Nike. The product photo is from nike.com (a Pegasus 42, standing in for the Pegasus 43) and is used for educational purposes only.
 
 <img src="screenshots/iphone-size-tapped.png" alt="The live page on an iPhone in Safari with EU 45 tapped: US M 11 / W 12.5, Aggiungi al carrello · $140" width="300">
 
@@ -14,7 +16,7 @@ A phone-first product page for the Nike Pegasus 43 (style `HV7521-001`, Black/Wh
 
 From top to bottom, 375 px wide:
 
-1. **Main photo:** a grey 375 × 270 placeholder (`main-photo`) with a launch pill ("ESCE IL 10 DICEMBRE", then "ESCE DOMANI", then "DISPONIBILE ORA").
+1. **Main photo:** a real product photo in a fixed 375 × 270 box (`main-photo`), loaded with `next/image` (`fill`, `preload`, `object-cover`), with a launch pill ("ESCE IL 10 DICEMBRE", then "ESCE DOMANI", then "DISPONIBILE ORA").
 2. **Name, colorway and price:** shown once, because they are the same on every row of the stock file.
 3. **Size grid:** all 26 sizes as 44 × 44 buttons, 7 per row, in `display_order`, labelled with the EU size. The 9 sold-out sizes (EU 36.5, 38.5, 42.5, 44, 45.5, 48.5, 49.5, 50, 50.5) stay in their spot, greyed out and not selectable, so the grid never shifts. Picking a size shows its US size, plus "Ne restano poche" for the 7 low-stock sizes.
 4. **Sticky add-to-cart bar:** enabled once a size is picked (demo only, no real cart).
@@ -32,25 +34,38 @@ Code: `app/page.tsx`, `app/components/Hero.tsx`, `app/components/LaunchPill.tsx`
   - The speed lines in the placeholder became black, because Volt was nearly invisible on light grey.
   - The `data-testid` hooks and `speed-budget.json` were added for the mobile check.
   - A minimum height was added to the price line.
+  - The grey placeholder was swapped for a real product photo, in the same 270 px box. The trace was then run again on the live page.
 
 ## Live check on Vercel
 
-These were measured on 1 December 2026 on https://nike-pegasus-phone-page-eight.vercel.app, the production deployment of the "Use the 8 December 2026 stock snapshot" commit.
+These were measured on 1 December 2026 on https://nike-pegasus-phone-page-eight.vercel.app, the production deployment of the "Swap the grey placeholder for a real product photo" commit.
 
 **Mobile Lighthouse 12.8.2** used the Web Platform Slow 4G Mobile Check Profile settings: `mobile`, `simulate`, 150 ms RTT, 1638.4 Kbps, 4x CPU, 375 × 812 at 3x. The reports are in [`lighthouse/`](lighthouse/), as HTML and JSON for each run.
 
 | Run | Score | FCP | LCP | TBT | CLS | Report |
 |---|---|---|---|---|---|---|
-| 1 | 99 | 1.0 s | 2.0 s | 10 ms | 0 | [html](lighthouse/run-1.report.html) · [json](lighthouse/run-1.report.json) |
-| 2 | 100 | 0.9 s | 1.8 s | 30 ms | 0 | [html](lighthouse/run-2.report.html) · [json](lighthouse/run-2.report.json) |
-| 3 | 100 | 0.8 s | 1.1 s | 10 ms | 0 | [html](lighthouse/run-3.report.html) · [json](lighthouse/run-3.report.json) |
+| 1 | 99 | 0.9 s | 2.1 s | 20 ms | 0 | [html](lighthouse/run-1.report.html) · [json](lighthouse/run-1.report.json) |
+| 2 | 99 | 0.8 s | 2.1 s | 30 ms | 0 | [html](lighthouse/run-2.report.html) · [json](lighthouse/run-2.report.json) |
+| 3 | 99 | 0.8 s | 2.1 s | 60 ms | 0 | [html](lighthouse/run-3.report.html) · [json](lighthouse/run-3.report.json) |
 
-**Real phone screenshots:** the live page was opened on an iPhone in Safari, with EU 45 tapped. EU 45 is in stock, so the page shows "EU 45 · US M 11 / W 12.5" with no "few left" note, and the bar reads "Aggiungi al carrello · $140".
+In all three runs, Lighthouse reports the product photo (`main-photo`) as the LCP element. Before the photo swap, the same check on the live page scored 99, 100 and 100, with the large "43" text as LCP.
+
+**Trace on the live page with the photo:** Chrome DevTools at 375 × 812 (3x, mobile, touch), Slow 4G and 4x CPU slowdown, on a cold load.
+
+| Element | Time | Grid movement |
+|---|---|---|
+| none | – | 0 px |
+
+- The grid's top edge appears at 462 px at first paint (about 1.4 s) and stays there until 9 s. No layout shifts were recorded.
+- The photo arrives later, at about 2.2 s (53 kB, served by Vercel at 1200 px wide). It fills the 270 px box that was already reserved, so nothing below it moves.
+- LCP is the photo, at 2.4 s in the trace and 2.1 s in Lighthouse. **`size_grid_shift_px_max: 0` passes.**
+
+**Real phone screenshots (taken before the photo swap):** the live page was opened on an iPhone in Safari, with EU 45 tapped. EU 45 is in stock, so the page shows "EU 45 · US M 11 / W 12.5" with no "few left" note, and the bar reads "Aggiungi al carrello · $140".
 
 | [`screenshots/iphone-size-tapped.png`](screenshots/iphone-size-tapped.png) | [`screenshots/iphone-size-tapped-details.png`](screenshots/iphone-size-tapped-details.png) |
 |---|---|
 | <img src="screenshots/iphone-size-tapped.png" alt="iPhone, top of the live page with EU 45 tapped" width="260"> | <img src="screenshots/iphone-size-tapped-details.png" alt="iPhone, live page scrolled down with EU 45 tapped and tech details open" width="260"> |
-| Top of the page: placeholder, name, price, size grid | Scrolled down: grid, tech details open, reviews |
+| Top of the page (before the photo swap): placeholder, name, price, size grid | Scrolled down: grid, tech details open, reviews |
 
 **Emulated phone screenshot:** [`screenshots/phone-size-tapped.png`](screenshots/phone-size-tapped.png) shows the live page at 375 × 812 (3x, mobile, touch) with EU 42 tapped. EU 42 is a low-stock size, so the page shows "EU 42 · US M 8.5 / W 10" and "Ne restano poche", and the bar reads "Aggiungi al carrello · $140". The screenshot was taken in Chrome's phone emulation, not on a physical phone.
 
@@ -62,13 +77,13 @@ These were measured on 1 December 2026 on https://nike-pegasus-phone-page-eight.
 
 | Key | Value | Measured | Result |
 |---|---|---|---|
-| `performance_score_min` | 90 | 99, 100, 100 on the live page (99 × 3 locally) | pass |
+| `performance_score_min` | 90 | 99, 99, 99 on the live page with the photo | pass |
 | `size_grid_shift_px_max` | 0 | 0 px | pass |
 | `size_button_min_px` | 44 | 44 px (smallest button, sold-out included) | pass |
 
 The page renders all five watched elements: `size-grid` (1), `size-button` (17), `size-button-sold-out` (9), `main-photo` (1) and `price` (1).
 
-## Trace findings
+## Trace findings (before the photo swap)
 
 These were measured on 1 December 2026 on the production build (`next build` + `next start`), served locally. The trace used Chrome DevTools at a 375 × 812 viewport, 3x pixel density, mobile and touch on, Slow 4G, 4x CPU slowdown, and a cold load with the cache cleared.
 
@@ -95,7 +110,7 @@ The profile measures the score on the live Vercel page. These runs were made loc
 
 ## What holds the space in place
 
-- **Photo: fixed height.** The `main-photo` box has `h-[270px]` at full width (`app/components/Hero.tsx`). Everything inside it is absolutely positioned, so nothing inside can resize it.
+- **Photo: fixed height.** The `main-photo` box has `h-[270px]` at full width (`app/components/Hero.tsx`). The photo uses `next/image` with `fill`, so it takes the box's size instead of its own. The box's space is held before the image arrives, and the late photo can't push the grid down. The launch pill is absolutely positioned on top.
 - **Price: fixed minimum height.** The `price` line has `min-h-7`, which is 28 px or one `text-lg` line (`app/page.tsx`). Its space is held even if the text or font arrives late. The text is also in the first HTML (the page is prerendered from the JSON at build time), and the font is self-hosted and preloaded with a size-matched fallback.
 - **Size grid: fixed cells.** Every size, sold-out included, keeps a 44 × 44 cell in a 7-column grid, so stock changes never move the other buttons.
 
